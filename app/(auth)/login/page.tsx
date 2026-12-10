@@ -1,14 +1,21 @@
-import React from 'react'
-import LoginUI  from '@/module/auth/components/login-ui'
+import { Suspense } from "react";
+import LoginUI from "@/module/auth/components/login-ui";
+import { requireUnAuth } from "@/module/auth/utils/auth-utils";
 
-const LoginPage = () => {
-
+async function UnauthenticatedLogin() {
+  await requireUnAuth();
 
   return (
     <div>
-        <LoginUI/>
+      <LoginUI />
     </div>
-  )
+  );
 }
 
-export default LoginPage
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <UnauthenticatedLogin />
+    </Suspense>
+  );
+}
