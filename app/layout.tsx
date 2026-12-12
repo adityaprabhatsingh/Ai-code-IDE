@@ -22,17 +22,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <ThemeProvider 
-      attribute={"class"}
-      defaultTheme="system"
-      enableSystem
-    disableTransitionOnChange>
-        {children}
-      </ThemeProvider>
+        className={`${geistSans.variable} ${geistMono.variable} min-h-full flex flex-col antialiased`}
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
       </body>
-      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

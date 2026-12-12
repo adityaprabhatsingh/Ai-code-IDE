@@ -1,31 +1,34 @@
-"use client"
-import React from 'react'
-import { signIn, signOut } from '@/lib/auth-client'
-import { useRouter } from 'next/navigation'
+"use client";
 
-
+import type React from "react";
+import { signOut } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 const Logout = ({
-    children,
-    className
-}:{
-    children:React.ReactNode
-    className?:string 
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
 }) => {
-    const router=useRouter()
+  const router = useRouter();
+
   return (
-    <span className={className!}
-    onClick={()=>signOut({
-        fetchOptions:{
-            onSuccess:()=>{
-                router.push("/")
+    <span
+      className={className}
+      onClick={() =>
+        signOut({
+          fetchOptions: {
+            onSuccess: () => {
+              router.push("/");
+            },
+          },
+        })
+      }
+    >
+      {children}
+    </span>
+  );
+};
 
-            }
-        }
-
-    })}>
-        {children}</span>
-  )
-}
-
-export default Logout
+export default Logout;
