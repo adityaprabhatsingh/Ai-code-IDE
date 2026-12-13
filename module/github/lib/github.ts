@@ -72,6 +72,21 @@ export async function fetchUserContribution(token: string, username: string) {
         return response.user.contributionsCollection.contributionCalendar
     } catch (error) {
         console.error("Failed to fetch contributions:", error)
-        throw error
+       return null;
     }
+}
+
+export const getRepositories=async(page:number=1, perPage:number=10)=>{
+    const token =await getGithubToken()
+    const octokit=new Octokit({auth:token})
+
+    const {data} =await octokit.rest.repos.listForAuthenticatedUser({
+        sort:"updated",
+        direction:"desc",
+        visibility:"all",
+        perPage:perPage,
+        page:page
+    })
+return data;
+
 }
