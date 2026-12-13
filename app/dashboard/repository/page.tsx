@@ -68,6 +68,17 @@ useEffect(()=>{
 },[hasNextPage,isFetchingNextPage,fetchNextPage])
 
 
+if(isLoading){
+  return (
+    <div className='space-y-4'>
+    <div>
+      <h1 className='text-3xl font-bold tracking-tight'>Repositories</h1>
+      <p className='text-muted-foreground'>Manage and view all your GitHub repositories</p>
+    </div></div>
+  )
+}
+
+
 
 
 
@@ -91,13 +102,16 @@ repo.full_name.toLowerCase().includes(searchQuery.toLowerCase()))
 
    </div>
 
-   <div className='relative'>
-    <search className='absolute left-2 top-2.5 h-4 w-4 text-muted-foreground'/>
-    <input placeholder='Search repositories...'
-    className='pl-8'
-    value={searchQuery}
-    onChange={(e)=> setSearchQuery(e.target.value)}/>
-   </div>
+   <div className="relative w-full">
+    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+
+    <input
+        placeholder="Search repositories..."
+        className="pl-8 w-full h-9 rounded-md border border-input bg-background px-3 text-sm"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+    />
+</div>
 
    <div className='grid gap-4'>
     {
