@@ -9,13 +9,13 @@ async function AuthenticatedHome() {
 
 export default function Home() {
   return (
-    <Suspense
+    <Suspense>
       fallback={
         <div className="flex items-center justify-center h-screen text-sm text-muted-foreground">
           Loading...
         </div>
       }
-    >
+    
       <AuthenticatedHome />
     </Suspense>
   );
