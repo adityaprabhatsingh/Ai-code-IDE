@@ -29,49 +29,49 @@ export const getGithubToken = async()=>{
 }
 
 
-export async function fetchUserContribution(token:string ,username :string){
+interface ContributionData {
+    user: {
+        contributionsCollection: {
+            contributionCalendar: {
+                totalContributions: number
+                weeks: {
+                    contributionDays: {
+                        contributionCount: number
+                        date: string
+                        color: string
+                    }[]
+                }[]
+            }
+        }
+    }
+}
 
-    const octakit =new Octokit({auth:token});
+export async function fetchUserContribution(token: string, username: string) {
+    const octokit = new Octokit({ auth: token })
 
-    const query=`
-    query($username:String!){
-     user(login:$username){
-     contributionCollection {
-     contributionCalendar{
-     totalContributions
-     weeks{
-     contributionDays{
-     contributionCount
-     data
-     color
-     }}}}}}`
-
-     interface contributiondata{
-        user:{
-            contributionCollection:{
-                contributionCalendar:{
-                    totalContributions:number,
-                    weeks:{
-                        contributionCount:number,
-                        data: string| Date,
-                        color:string
+    const query = `
+    query($username: String!) {
+        user(login: $username) {
+            contributionsCollection {
+                contributionCalendar {
+                    totalContributions
+                    weeks {
+                        contributionDays {
+                            contributionCount
+                            date
+                            color
+                        }
                     }
                 }
             }
         }
+    }`
 
-
-     }
-
-     try{
-        const response =await octakit.graphql(query,{
-            username
-        })
-            return response.user.contributionCollection.contributionCalendar
-         }
-
-    catch(error){
-
+    try {
+        const response = await octokit.graphql<ContributionData>(query, { username })
+        return response.user.contributionsCollection.contributionCalendar
+    } catch (error) {
+        console.error("Failed to fetch contributions:", error)
+        throw error
     }
-
 }
