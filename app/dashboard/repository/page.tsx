@@ -10,6 +10,7 @@ import { NullableDateTimeFieldUpdateOperationsInput } from '@/lib/generated/pris
 import { useRepositories } from '@/module/repository/hooks/use-repositories'
 import { mergeClassNames } from '@base-ui/react'
 import { RepositoryListSkeleton } from '@/module/repository/components/repository-skeleton'
+import { useConnectRepository } from '@/module/repository/hooks/use-connect-repository'
 
 
 interface Repository{
@@ -38,6 +39,8 @@ const {
     isFetchingNextPage,
 
 }= useRepositories()
+
+const {mutate : ConnectRepo}=useConnectRepository()
 
 const [localConnectingId,setLocalConnecting]=useState<number|null>(null)
 
@@ -91,7 +94,15 @@ repo.full_name.toLowerCase().includes(searchQuery.toLowerCase()))
    
 
 
-  const handleConnect=(repo:any)=>{}
+  const handleConnect=(repo:Repository)=>{
+    setLocalConnecting(repo.id)
+    ConnectRepo(
+      {owner:repo.full_name.split("/")[0],
+      repo:repo.name,
+      githubId:repo.id},
+      {onSettled:()=>setLocalConnecting(null)}
+    )
+  }
 
   return (
     <div className='space-y-4'>
