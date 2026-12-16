@@ -7,6 +7,7 @@ import prisma from "@/lib/db"
 import { revalidatePath } from "next/cache"
 import { email, success } from "better-auth"
 import { updateUser } from "better-auth/api"
+import { deleteWebhook } from "@/module/github/lib/github"
 
 export async function getUserProfile(){
     try {
@@ -78,3 +79,83 @@ export async function updateUserProfile(data:{name ?:string; email?:string}){
    }
 
 } 
+export async function getConnectedRepositories(){
+    try{
+        const session=await auth.api.getSession({
+            headers:await headers()
+        })
+
+        if(!session?.user){
+            throw new Error("Unauthorized")
+        }
+ const repositories=await prisma.repository.findMany({
+    where:{userId:session.user.id},
+    select:{
+        id:true,
+        name:true,
+        fullName: true,
+        url: true,
+        createdAt:true
+    },
+    orderBy:{
+        createdAt:"desc"
+    }
+
+ })
+
+ return repositories
+
+    }
+    catch(error){
+
+        console.error("Error fetching connected repositories",error)
+        return []
+
+    }
+
+}
+    export async function disconnectRepository(repositoryId:string){
+        try{
+            const session=await auth.api.getSession({
+                headers: await headers()
+            })
+
+            if(!session?.user){
+                throw new Error("Unauthorized")
+            }
+
+            const repository=await prisma.repository.findUnique({
+                where:{
+                    id:repositoryId,
+                    userId:session.user.id
+                }
+            })
+
+            if(!repository){
+                throw new Error("Repository not found")
+            }
+
+            await deleteWebhook(repository.owner,repository.name)
+
+            await deleteWebhook(repository.owner,repository.name)
+
+            await prisma.repository.delete({
+                where:{
+                    id:repositoryId,
+                    userId:session.user.id
+                }
+            })
+            revalidatePath("/dashboard/settings","page")
+            revalidatePath("/dashboard/settings","page")
+            return {success:true}
+        }
+        catch(error){
+
+            console.error("Error disconnected repository",error)
+
+            return {success:false,error:"Failed to disconnect repository"}
+
+        }
+    }
+
+

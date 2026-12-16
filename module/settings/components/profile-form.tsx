@@ -14,7 +14,7 @@ import { Label } from "recharts";
 import { useQuery,useMutation,useQueryClient } from "@tanstack/react-query";
 import { getUserProfile , updateUserProfile } from "@/module/settings/action";
 import {toast} from "sonner"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function ProfileForm(){
     const queryClient=useQueryClient();
@@ -29,13 +29,13 @@ export function ProfileForm(){
       refetchOnWindowFocus:false
     })
 
-    useState(()=>{
+    useEffect(()=>{
         if(profile){
             setName(profile.name || "");
             setEmail(profile.email || "")
 
         }
-    });
+    },[profile]);
 
     const updateMutation=useMutation({
         mutationFn:async (data:{name:string ; email:string})=>{
@@ -92,7 +92,7 @@ return(
                 <div className="space-y-2">
                     <Label htmlFor="name">Full Name</Label>
                     <Input id="name"
-                    placeholder="Aditya"
+                    placeholder="user"
                     value={name}
                     onChange={(e)=>setName(e.target.value)}
                     disabled={updateMutation.isPending}
@@ -103,7 +103,7 @@ return(
                         <Input
                         id="email"
                         type="email"
-                        placeholder="aditya@example.com"
+                        placeholder="user@example.com"
                         value={email}
                         onChange={(e)=>setEmail(e.target.value)}
                         disabled={updateMutation.isPending}
