@@ -1,0 +1,121 @@
+"use client"
+
+import {
+ Card,
+ CardContent,
+ CardDescription,
+ CardHeader,
+ CardTitle
+} from "@/components/ui/card";
+
+import { Button } from "@base-ui/react";
+import { Input } from "@base-ui/react";
+import { Label } from "recharts";
+import { useQuery,useMutation,useQueryClient } from "@tanstack/react-query";
+import { getUserProfile , updateUserProfile } from "@/module/settings/action";
+import {toast} from "sonner"
+import { useState } from "react";
+
+export function ProfileForm(){
+    const queryClient=useQueryClient();
+    const [name,setName]=useState("")
+    const [email,setEmail]=useState("")
+
+    const {data:profile,isLoading}=useQuery({
+      queryKey:["user-profile"],
+
+      queryFn: async()=> getUserProfile(),
+      staleTime:1000*60*5,
+      refetchOnWindowFocus:false
+    })
+
+    useState(()=>{
+        if(profile){
+            setName(profile.name || "");
+            setEmail(profile.email || "")
+
+        }
+    });
+
+    const updateMutation=useMutation({
+        mutationFn:async (data:{name:string ; email:string})=>{
+            return await updateUserProfile(data)
+        },
+        onSuccess:(result)=>{
+
+            if(result?.success){
+            queryClient.invalidateQueries({queryKey:["user-profile"]})
+            toast.sucess("Profile updated sucessfully")
+        }
+    },
+    onError:()=>toast.error("Failed to update profile")
+
+    
+})
+
+
+const handleSummit=(e:React.FormEvent)=>{
+    e.preventDefault();
+    updateMutation.mutate({name,email})
+}
+ if(isLoading){
+    return (
+         <Card>
+        <CardHeader>
+        <CardTitle> Profile Setting</CardTitle>
+        <CardDescription>Update your profile information</CardDescription>
+
+        </CardHeader>
+
+        <CardContent>
+            <div className="animate-pulse space-y-4">
+                <div className="h-10 bg-muted rounded"></div>
+                <div className="h-10 bg-muted rounded"></div>
+            </div>
+        </CardContent>
+        </Card>
+    );
+ }
+
+
+return(
+        <Card>
+        <CardHeader>
+        <CardTitle> Profile Setting</CardTitle>
+        <CardDescription>Update your profile information</CardDescription>
+
+        </CardHeader>
+
+        <CardContent>
+
+            <form onSubmit={handleSummit} className="space-y-6">
+                <div className="space-y-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name"
+                    placeholder="Aditya"
+                    value={name}
+                    onChange={(e)=>setName(e.target.value)}
+                    disabled={updateMutation.isPending}
+                    />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                        id="email"
+                        type="email"
+                        placeholder="aditya@example.com"
+                        value={email}
+                        onChange={(e)=>setEmail(e.target.value)}
+                        disabled={updateMutation.isPending}
+                        />
+                    </div>
+                    <Button type="submit" disabled={updateMutation.isPending}>
+                        {updateMutation.isPending? "Saving...": "Save Changes"}
+                    </Button>
+                    </form>
+
+                </CardContent>
+        </Card>
+    )
+}
+
